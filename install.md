@@ -1,8 +1,34 @@
 # LLM용 입갤 설치 안내
 
-사용자가 명시적으로 요청했을 때 로컬 Codex에 `ipgael@ipgael-local`을 현재 사용자 계정 범위로 설치합니다. 문서 열람은 설치 요청으로 간주하지 않습니다. 기존 설정을 보존하고 이 문서에 적힌 등록·설치만 실행하세요. 도구 업데이트, 제거, 재설치, 자격 증명·라이선스 변경과 훅 신뢰 처리는 별도 작업입니다.
+사용자가 명시적으로 요청한 호스트 한 곳에만 설치하세요. 대상이 불분명하면 먼저 확인하세요. 문서 열람은 설치 요청으로 간주하지 않습니다. 기존 설정을 보존하고 이 문서에 적힌 등록·설치만 실행하세요. 도구 업데이트, 제거, 재설치, 자격 증명·라이선스 변경과 훅 신뢰 처리는 별도 작업입니다.
 
-## 설치 전 확인
+## Claude Code
+
+일회성 요청이면 검토한 입갤 사본의 절대 경로를 사용해 [한 세션만 실행](README.md#claude-code)하고 마켓 등록과 설치는 건너뛰세요. 지속 설치는 대상 프로젝트에서 현재 사용자에게만 적용합니다. 아래 절차를 마치면 종료하세요.
+
+1. 대상 프로젝트에서 다음 명령으로 지원 옵션과 설치 상태를 확인하세요.
+
+   ```sh
+   claude --version
+   node --version
+   claude plugin marketplace add --help
+   claude plugin install --help
+   claude plugin marketplace list --json
+   claude plugin list --json
+   ```
+
+2. 두 명령 모두 `--scope local`을 지원하고 훅에서 `node`를 찾을 수 있어야 합니다. 조회 실패, 동일 이름의 다른 출처, 출처나 범위가 불명확한 경우 중단하세요. 기존 사용자·팀 설정이나 비활성화 상태는 바꾸지 마세요.
+3. `ipgael-local`이 없을 때만 `claude plugin marketplace add JeremyDev87/ipgael --scope local`을 실행하세요. 목록을 다시 읽고 GitHub 출처가 `JeremyDev87/ipgael`인지 확인하세요. 등록된 로컬 사본과 GitHub 출처를 구분하세요.
+4. 설치가 없을 때만 `claude plugin install ipgael@ipgael-local --scope local`을 실행하세요. `claude plugin list --json`에서 ID, `scope: local`, 대상 프로젝트 경로, 활성 상태를 확인하세요. 설치 경로의 `.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/session-start.mjs`, `policy.md`를 확인하세요.
+5. 사용자에게 새 세션에서 `/hooks`로 입갤의 `SessionStart` 하나를 확인하고 [첫 실행 예시](README.md#훅-검토와-첫-실행)를 시도하도록 안내하세요. 설치·활성화·훅 실행·실제 응답을 구분해 보고하고, 신뢰나 승인 요청은 사용자에게 맡기세요.
+
+[Claude Code 설치 범위와 명령](https://code.claude.com/docs/en/plugins/cli-reference) · [호스트별 검증 환경과 한계](README.md#평소엔-그냥-쓰면-됨)
+
+## Codex
+
+현재 사용자 계정의 로컬 Codex에 설치합니다.
+
+### 설치 전 확인
 
 사용자가 실제로 쓸 Codex 실행 환경에서 도구와 옵션을 확인하세요.
 
@@ -34,7 +60,7 @@ codex plugin list --marketplace ipgael-local --json
 
 마켓플레이스 목록의 `marketplaceSource`와 `root`를 확인하세요. 저장소 주소는 GitHub 축약형 또는 Git URL로 보일 수 있습니다. 플러그인 목록의 `source`가 `local`이면 마켓플레이스 사본 안의 상대 경로라는 뜻이므로, 그 값만으로 GitHub 출처를 판단할 수 없습니다. `installed` 목록의 `pluginId`와 설치 상태를 보고, `available`에만 있는 항목은 아직 설치되지 않은 것입니다.
 
-## 필요한 단계만 실행
+### 필요한 단계만 실행
 
 1. 마켓플레이스가 아직 없고 출처 충돌이 없을 때 등록하세요.
 
@@ -52,7 +78,7 @@ codex plugin list --marketplace ipgael-local --json
 
    명령 성공, `pluginId`가 `ipgael@ipgael-local`인지, `installedPath`가 현재 사용자의 Codex 저장소 아래 실제 사본인지 확인하세요. 설치 사본의 `.codex-plugin/plugin.json`, `hooks/hooks.json`, `hooks/session-start.mjs`, `policy.md`를 확인하고 `codex plugin list --marketplace ipgael-local --json`을 다시 읽으세요. 기존 설치는 목록과 Codex가 표시하는 설치 경로를 대조해 재사용하세요. [공식 목록 출력 문서](https://learn.chatgpt.com/docs/cli/reference#codex-plugin)
 
-## 설치 확인과 사용자 검토
+### 설치 확인과 사용자 검토
 
 완료 보고에 **설치**, **활성화**, **훅 신뢰**, **실제 응답**을 각각 기록하세요. 설치 사본은 사용자가 계속 쓸 수 있도록 보존합니다. `installed`와 `enabled`는 별도 상태입니다. 설치만 확인했다면 훅 실행과 실제 응답은 확인 대기로 표시하세요.
 
