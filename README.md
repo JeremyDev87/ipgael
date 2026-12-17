@@ -1,6 +1,6 @@
 # 입갤 · ipgael
 
-**Codex 답변을 디시체로.**
+**Codex와 Claude Code 답변을 디시체로.**
 
 저장 버튼 눌렀는데 DB에 쓰기도 전에 ‘저장 완료’가 뜸. 이 버그를 설명해달라고 하면:
 
@@ -8,13 +8,30 @@
 >
 > **입갤:** DB에 쓰기도 전에 ‘저장 완료’부터 띄웠네. 이러면 저장이 실패해도 화면엔 성공이라고 뜨잖아. `await save()`가 성공한 뒤에 띄워.
 
-이런 식으로 **뭐가 문제고 뭘 고치면 되는지** 바로 말하게 하는 로컬 Codex 플러그인임. 테스트만 돌렸으면 “테스트 통과. 배포는 아직 안 봄”이라고 함. 안 한 걸 했다고 포장하거나 코드·로그를 말투에 맞춰 뜯어고치진 않음.
+이런 식으로 **뭐가 문제고 뭘 고치면 되는지** 바로 말하게 하는 로컬 플러그인임. 테스트만 돌렸으면 “테스트 통과. 배포는 아직 안 봄”이라고 함. 안 한 걸 했다고 포장하거나 코드·로그를 말투에 맞춰 뜯어고치진 않음.
 
-[릴리스](https://github.com/JeremyDev87/ipgael/releases/latest) · [Desktop 설치](#desktop-수동-설치) · [CLI 설치](#cli-설치) · [LLM에게 설치 맡기기](#llm에게-설치-맡기기)
+[릴리스](https://github.com/JeremyDev87/ipgael/releases/latest) · [Claude Code](#claude-code) · [Codex Desktop 설치](#desktop-수동-설치) · [Codex CLI 설치](#cli-설치) · [LLM에게 설치 맡기기](#llm에게-설치-맡기기)
 
 ## 설치하고 써보기
 
-**로컬 Codex와 `node`가 필요함.** 훅이 실행되는 환경의 `PATH`에서 `node`를 찾을 수 있으면 됨. npm 설치나 빌드는 필요 없음.
+**로컬 Codex 또는 Claude Code와 `node`가 필요함.** 훅이 실행되는 환경의 `PATH`에서 `node`를 찾을 수 있으면 됨. npm 설치나 빌드는 필요 없음.
+
+### Claude Code
+
+실행 전에 [훅 명령](hooks/hooks.json)과 [스크립트](hooks/session-start.mjs)를 검토해. 한 번만 써보려면 입갤 저장소를 받은 뒤, 작업할 프로젝트에서 아래 경로를 입갤 사본의 절대 경로로 바꿔 실행해. 이미 설치한 입갤과 동시에 불러오지 마.
+
+```sh
+claude --plugin-dir "/path/to/ipgael"
+```
+
+이 프로젝트에서 나만 계속 쓰려면 [설치 전 확인](install.md#claude-code)을 거쳐 필요한 단계만 실행해. 마켓 등록과 플러그인 설치 **둘 다** `--scope local`을 붙여야 함.
+
+```sh
+claude plugin marketplace add JeremyDev87/ipgael --scope local
+claude plugin install ipgael@ipgael-local --scope local
+```
+
+새 세션에서 `/hooks`로 입갤의 `SessionStart`를 확인하고 [첫 실행 예시](#훅-검토와-첫-실행)를 시도해 봐. 설치본을 끄려면 같은 프로젝트에서 `claude plugin disable ipgael@ipgael-local --scope local`을 실행하고 새 세션을 열면 됨. 일회성 실행은 다음에 `--plugin-dir`만 빼면 끝.
 
 ### Desktop 수동 설치
 
@@ -26,7 +43,7 @@
 
 ### CLI 설치
 
-[설치 전 확인](install.md#설치-전-확인)에서 기존 설치랑 `ipgael-local`의 출처부터 확인. **등록이나 설치가 안 된 단계만** 실행하면 됨. 같은 이름이 다른 출처를 가리키면 덮어쓰지 말고 멈춰.
+Codex CLI에서는 [설치 전 확인](install.md#설치-전-확인)에서 기존 설치랑 `ipgael-local`의 출처부터 확인. **등록이나 설치가 안 된 단계만** 실행하면 됨. 같은 이름이 다른 출처를 가리키면 덮어쓰지 말고 멈춰.
 
 마켓플레이스 등록이 안 돼 있으면:
 
@@ -44,9 +61,9 @@ codex plugin add ipgael@ipgael-local --json
 
 ### 훅 검토와 첫 실행
 
-설치만 하면 끝인 줄 알았지? **훅은 직접 검토하고 신뢰해야 실행됨.** CLI는 `/hooks`, Desktop은 **Review hooks** 또는 **Settings → Hooks**에서 `SessionStart`의 [정의](hooks/hooks.json)와 [실행 스크립트](hooks/session-start.mjs)를 확인해.
+**Codex에서는 훅을 직접 검토하고 신뢰해야 실행됨.** CLI는 `/hooks`, Desktop은 **Review hooks** 또는 **Settings → Hooks**에서 `SessionStart`의 [정의](hooks/hooks.json)와 [실행 스크립트](hooks/session-start.mjs)를 확인해.
 
-신뢰한 뒤 **새 로컬 대화**에서 첫 문장부터 찍어봐.
+두 도구 모두 호스트의 승인 절차를 따라. **새 로컬 대화**에서 첫 문장부터 찍어봐.
 
 1. `Redis 캐시 만료 시간을 왜 설정해?` → “오래된 값을 계속 믿게 두면 골치 아프잖아. 만료 시간을 걸면 그 뒤엔 원본에서 다시 읽게 할 수 있어.”
 2. 작업 폴더에 있는 오류 로그를 열어 달라고 해 봐. 도구 전에 “요청이 어디서 끊겼는지 첫 오류부터 까보자.”처럼 로그에서 가려낼 것부터 말하는지 봐.
@@ -54,7 +71,7 @@ codex plugin add ipgael@ipgael-local --json
 
 ### LLM에게 설치 맡기기
 
-로컬 셸을 쓸 수 있는 LLM에 아래를 복붙. 설치를 맡겨도 훅 신뢰 여부는 님이 결정함.
+아래는 Codex용 요청임. Claude Code라면 첫 줄을 “아래 안내를 읽고 현재 프로젝트에서 나만 쓰도록 Claude Code에 입갤을 설치해줘.”로 바꿔. 설치를 맡겨도 훅 신뢰 여부는 님이 결정함.
 
 ```text
 아래 안내를 읽고 현재 사용자 계정의 로컬 Codex에 입갤(ipgael)을 지속 설치해줘.
@@ -65,18 +82,20 @@ https://raw.githubusercontent.com/JeremyDev87/ipgael/main/install.md
 ## 평소엔 그냥 쓰면 됨
 
 - 질문마다 플러그인 부를 필요 없음. 이 대화에서만 빼고 싶으면 `이 대화에서 입갤 말투 꺼줘`, 다시 쓰려면 `이 대화에서 입갤 말투 다시 켜줘`. 문맥 압축 뒤에도 기억하는지는 확인 안 됨.
-- 아예 끄려면 **Plugins**에서 입갤을 끄고 새 대화를 열어. 기존 대화엔 이미 전달된 정책이 남을 수 있음.
+- Codex에서 아예 끄려면 **Plugins**에서 입갤을 끄고 새 대화를 열어. 기존 대화엔 이미 전달된 정책이 남을 수 있음.
 - JSON만 달라면 JSON만. PR 본문이나 커밋 메시지는 님이 정한 형식과 저장소 규칙에 맞춤. 입갤체는 기본값이지 산출물까지 덮어쓰는 룰이 아님.
 - 막힌 일 보고는 세 줄: 뭐가 막혔는지, 어떻게 풀 건지, 지금 뭘 하면 되는지. 항목명 없이 내용부터 씀. 잡담까지 세 줄로 자르진 않음.
 
-**깔았는데 그대로임?** 플러그인이 켜졌는지 → 훅을 신뢰했는지 → 훅이 `node`를 찾는지 → 새 로컬 대화인지 순서대로 봐. CLI에 설치 명령이 없으면 [Desktop 수동 설치](#desktop-수동-설치)로.
+**깔았는데 그대로임?** 플러그인이 켜졌는지 → 훅을 신뢰했는지 → 훅이 `node`를 찾는지 → 새 로컬 대화인지 순서대로 봐. Codex CLI에 설치 명령이 없으면 [Desktop 수동 설치](#desktop-수동-설치)로.
 
 <details>
 <summary>어떻게 동작하고 어디까지 확인했냐</summary>
 
-`SessionStart` 훅이 시작·재개·초기화·압축·분기 때 [말투 정책](policy.md)을 모델에 전달함. 정책 파일을 읽지 못하면 출력 없이 끝남. 도구 호출·권한·승인은 기존 Codex 설정 그대로임.
+`SessionStart` 훅이 시작·재개·초기화·압축·분기 이벤트에 맞춰 [말투 정책](policy.md)을 모델에 전달함. 정책 파일을 읽지 못하면 출력 없이 끝남. 도구 호출·권한·승인은 각 호스트의 기존 설정 그대로임.
 
-- **확인함:** macOS에서 Codex `0.167.0-alpha.3.2`와 Node.js `24.15.0` 조합으로 로컬 설치, 훅 발견·전달, 미신뢰·비활성 상태와 승인 흐름을 확인함. `node --test tests/session-start.test.mjs`로 훅 전달과 파일 오류를 검사함.
+- **이번 검증** — macOS 27.3, Node.js 24.22.2. Claude Code 2.1.218에서 `--plugin-dir`과 로컬 마켓 설치를 따로 검사함. `--init-only`에서 각각 시작 훅이 한 번 실행되고 정책 원문이 전달됐음. 로컬 마켓은 원본 폴더를 읽었고, 캐시 사본도 별도로 `--plugin-dir`로 확인함. 로컬 설치를 끈 뒤에는 전달 0회. Codex CLI 0.170.0의 격리 설치에서는 미신뢰 훅 1개를 발견했고, 비활성화 후 0개였음.
+- **미검증** — 이번 변경의 GitHub 설치, 재개·초기화·압축·분기, Codex 신뢰 후 주입, 두 호스트의 실제 모델 응답과 도구 승인 동작.
+- **이전 Codex 검증** — macOS에서 Codex `0.167.0-alpha.3.2`와 Node.js `24.15.0` 조합으로 로컬 설치, 훅 발견·전달, 미신뢰·비활성 상태와 승인 흐름을 확인함. `node --test tests/session-start.test.mjs`로 훅 전달과 파일 오류를 검사함.
 - **아직 안 봄:** 최소 지원 버전, 다른 OS, Desktop UI에서 처음부터 끝까지 설치하는 흐름. 모델이 모든 대화에서 같은 말투와 형식을 지키는 것도 보장하지 않음.
 
 [플러그인 매니페스트](.codex-plugin/plugin.json) · [공식 로컬 설치 문서](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually) · [공식 훅 검토 문서](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)

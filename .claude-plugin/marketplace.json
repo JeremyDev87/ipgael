@@ -1,0 +1,8 @@
+{
+  "name": "ipgael-local",
+  "description": "Claude Code용 입갤 플러그인",
+  "owner": { "name": "JeremyDev87" },
+  "plugins": [
+    { "name": "ipgael", "source": "./" }
+  ]
+}
