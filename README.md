@@ -10,9 +10,25 @@
 
 이런 식으로 **뭐가 문제고 뭘 고치면 되는지** 바로 말하게 하는 로컬 플러그인임. 테스트만 돌렸으면 “테스트 통과. 배포는 아직 안 봄”이라고 함. 안 한 걸 했다고 포장하거나 코드·로그를 말투에 맞춰 뜯어고치진 않음.
 
-[릴리스](https://github.com/JeremyDev87/ipgael/releases/latest) · [Claude Code](#claude-code) · [Codex Desktop 설치](#desktop-수동-설치) · [Codex CLI 설치](#cli-설치) · [LLM에게 설치 맡기기](#llm에게-설치-맡기기)
+[릴리스](https://github.com/JeremyDev87/ipgael/releases/latest) · [프롬프트로 설치](#llm에게-설치-맡기기) · [Claude Code](#claude-code) · [Codex Desktop 설치](#desktop-수동-설치) · [Codex CLI 설치](#cli-설치)
 
 ## 설치하고 써보기
+
+### LLM에게 설치 맡기기
+
+입갤을 쓸 Codex나 Claude Code 대화에 아래 프롬프트를 그대로 붙여 넣어. Claude Code라면 먼저 설치할 프로젝트를 열어 둬.
+
+```text
+https://raw.githubusercontent.com/JeremyDev87/ipgael/main/install.md
+위 설치 안내를 읽고 지금 대화 중인 도구에만 입갤(ipgael)을 설치해 줘.
+Codex는 내 계정에, Claude Code는 현재 프로젝트에서 나만 쓰도록 설치해 줘.
+필요한 권한은 요청하고, 내가 직접 승인할 때는 검토할 내용과 위치를 알려 줘.
+승인 후에는 설치와 활성화, 시작 훅 실행까지 확인하고 남은 단계가 있으면 알려 줘.
+```
+
+[설치 안내 원문](install.md)에서 기존 설치와 출처부터 확인함. Codex가 훅 신뢰를 요청하면 `/hooks`에서 입갤의 `SessionStart`를 검토해. 승인한 뒤 **“승인했어. 확인 이어서 해 줘.”**라고 보내면 됨.
+
+**직접 설치하려면** 아래에서 쓰는 도구를 선택해.
 
 **로컬 Codex 또는 Claude Code와 `node`가 필요함.** 훅이 실행되는 환경의 `PATH`에서 `node`를 찾을 수 있으면 됨. npm 설치나 빌드는 필요 없음.
 
@@ -69,16 +85,6 @@ codex plugin add ipgael@ipgael-local --json
 2. 작업 폴더에 있는 오류 로그를 열어 달라고 해 봐. 도구 전에 “요청이 어디서 끊겼는지 첫 오류부터 까보자.”처럼 로그에서 가려낼 것부터 말하는지 봐.
 3. `정확히 OK만 출력해줘.` → `OK` 한 줄만 나와야 함.
 
-### LLM에게 설치 맡기기
-
-아래는 Codex용 요청임. Claude Code라면 첫 줄을 “아래 안내를 읽고 현재 프로젝트에서 나만 쓰도록 Claude Code에 입갤을 설치해줘.”로 바꿔. 설치를 맡겨도 훅 신뢰 여부는 님이 결정함.
-
-```text
-아래 안내를 읽고 현재 사용자 계정의 로컬 Codex에 입갤(ipgael)을 지속 설치해줘.
-https://raw.githubusercontent.com/JeremyDev87/ipgael/main/install.md
-기존 설치와 출처를 먼저 확인하고, 훅 신뢰 검토가 남으면 내가 진행할 위치를 알려줘.
-```
-
 ## 평소엔 그냥 쓰면 됨
 
 - 질문마다 플러그인 부를 필요 없음. 이 대화에서만 빼고 싶으면 `이 대화에서 입갤 말투 꺼줘`, 다시 쓰려면 `이 대화에서 입갤 말투 다시 켜줘`. 문맥 압축 뒤에도 기억하는지는 확인 안 됨.
@@ -96,7 +102,7 @@ https://raw.githubusercontent.com/JeremyDev87/ipgael/main/install.md
 **Claude Code 2.1.218** (macOS 27.3, Node.js 24.22.2)
 
 - `--plugin-dir`과 로컬 마켓 설치를 따로 검사함. `--init-only`에서 각각 시작 훅이 한 번 실행되고 정책 원문이 전달됐음. 로컬 마켓은 원본 폴더를 읽었고, 캐시 사본도 별도로 `--plugin-dir`로 확인함. 로컬 설치를 끈 뒤에는 전달 0회.
-- GitHub에서 PR #12의 `9b1d250`을 프로젝트 개인 범위로 설치했을 때도 시작 시 정책 전달 1회, 비활성화 후 0회였음. 기본 브랜치(`main`)에서의 설치는 아직 확인하지 못함.
+- GitHub에서 PR #12의 `9b1d250`을 프로젝트 개인 범위로 설치했을 때도 시작 시 정책 전달 1회, 비활성화 후 0회였음. 기본 브랜치(`main`)에서도 프로젝트 개인 설치와 시작 훅의 정책 전달 1회를 확인함.
 - 로컬 마켓 설치본과 모의 응답 서버로 실제 CLI의 `startup`, `resume`, `clear`, `compact`, `fork`를 실행함. 이벤트마다 훅이 한 번씩 정책 원문을 반환했음. 재개 후 압축하면 재개와 압축이 각각 한 번씩 잡힘.
 - 모의 서버가 같은 파일 생성 명령을 요청했을 때 입갤을 켜도 꺼도 허용한 경우에만 파일이 생겼음. 실제 Claude 모델 응답과 대화형 승인 절차는 미검증.
 
